@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,13 +14,39 @@ import { useNavigate } from "react-router";
 export default function Explorer() {
   const { isLoading: authLoading, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const [username, setUsername] = useState<string | null>(null);
+  const [usernameInput, setUsernameInput] = useState("");
+  const [showUsernameModal, setShowUsernameModal] = useState(true);
   const [interests, setInterests] = useState<string[]>([]);
   const [currentInterest, setCurrentInterest] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [mapData, setMapData] = useState<any>(null);
 
   const generateMap = useAction(api.ai.generateCuriosityMap);
-  const latestMap = useQuery(api.curiosityMaps.getLatestMap);
+  const loadUserSession = useAction(api.sessions.loadUserSession);
+  const clearUserSession = useAction(api.sessions.clearUserSession);
+
+  // Load username from localStorage on mount
+  useEffect(() => {
+    const savedUsername = localStorage.getItem("skillscape_username");
+    if (savedUsername) {
+      setUsername(savedUsername);
+      setShowUsernameModal(false);
+      loadUserData(savedUsername);
+    }
+  }, []);
+
+  const loadUserData = async (user: string) => {
+    try {
+      const session = await loadUserSession({ username: user });
+      if (session?.mapData) {
+        setMapData(session.mapData);
+        setInterests(session.interests || []);
+      }
+    } catch (error) {
+      console.error("Error loading user session:", error);
+    }
+  };
 
   if (authLoading) {
     return (
@@ -34,6 +60,19 @@ export default function Explorer() {
     navigate("/auth");
     return null;
   }
+
+  const handleUsernameSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedUsername = usernameInput.trim();
+    if (!trimmedUsername) {
+      toast.error("Please enter a username");
+      return;
+    }
+    setUsername(trimmedUsername);
+    localStorage.setItem("skillscape_username", trimmedUsername);
+    setShowUsernameModal(false);
+    loadUserData(trimmedUsername);
+  };
 
   const addInterest = () => {
     if (currentInterest.trim() && interests.length < 5) {
@@ -54,7 +93,7 @@ export default function Explorer() {
 
     setIsGenerating(true);
     try {
-      const result = await generateMap({ interests });
+      const result = await generateMap({ interests, username: username || "" });
       setMapData(result);
       toast.success("Curiosity map generated!");
     } catch (error: any) {
@@ -73,7 +112,65 @@ export default function Explorer() {
     await handleGenerateMap();
   };
 
-  const displayMap = mapData || latestMap?.mapData;
+  const handleStartOver = async () => {
+    try {
+      if (username) {
+        await clearUserSession({ username });
+      }
+      setMapData(null);
+      setInterests([]);
+      setUsername(null);
+      localStorage.removeItem("skillscape_username");
+      setShowUsernameModal(true);
+      setUsernameInput("");
+      toast.success("Session cleared. Ready for a new user!");
+    } catch (error) {
+      console.error("Error clearing session:", error);
+      toast.error("Failed to clear session");
+    }
+  };
+
+  // Username Modal
+  if (showUsernameModal) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="w-full max-w-md px-4"
+        >
+          <Card>
+            <CardHeader className="text-center">
+              <img
+                src="/logo.svg"
+                alt="SkillScape"
+                className="h-12 w-12 mx-auto mb-4"
+              />
+              <CardTitle>Welcome to SkillScape</CardTitle>
+              <CardDescription>
+                Enter your username to get started
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleUsernameSubmit} className="space-y-4">
+                <Input
+                  placeholder="Enter your username"
+                  value={usernameInput}
+                  onChange={(e) => setUsernameInput(e.target.value)}
+                  autoFocus
+                />
+                <Button type="submit" className="w-full">
+                  Continue
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+    );
+  }
+
+  const displayMap = mapData;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
@@ -96,6 +193,9 @@ export default function Explorer() {
           </h1>
           <p className="text-muted-foreground text-lg">
             Discover unique hobbies and creative fields tailored to your interests
+          </p>
+          <p className="text-sm text-muted-foreground mt-2">
+            Session: <span className="font-semibold">{username}</span>
           </p>
         </motion.div>
 
@@ -211,10 +311,7 @@ export default function Explorer() {
                 )}
               </Button>
               <Button
-                onClick={() => {
-                  setMapData(null);
-                  setInterests([]);
-                }}
+                onClick={handleStartOver}
                 variant="outline"
               >
                 Start Over

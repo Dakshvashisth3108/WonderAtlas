@@ -7,6 +7,7 @@ import { api } from "./_generated/api";
 export const generateCuriosityMap = action({
   args: {
     interests: v.array(v.string()),
+    username: v.string(),
   },
   handler: async (ctx, args) => {
     const apiKey = process.env.OPENROUTER_API_KEY;
@@ -77,8 +78,9 @@ Make the discoveries creative, specific, and genuinely interesting. Focus on nic
     const content = data.choices[0].message.content;
     const mapData = JSON.parse(content);
 
-    // Save to database
-    await ctx.runMutation(api.curiosityMaps.create, {
+    // Save to session storage
+    await ctx.runAction(api.sessions.saveUserSession, {
+      username: args.username,
       interests: args.interests,
       mapData,
     });
