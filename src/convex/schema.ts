@@ -32,12 +32,23 @@ const schema = defineSchema(
       role: v.optional(roleValidator), // role of the user. do not remove
     }).index("email", ["email"]), // index for the email. do not remove or modify
 
-    // add other tables here
-
-    // tableName: defineTable({
-    //   ...
-    //   // table fields
-    // }).index("by_field", ["field"])
+    curiosityMaps: defineTable({
+      userId: v.optional(v.id("users")),
+      interests: v.array(v.string()),
+      mapData: v.object({
+        nodes: v.array(v.object({
+          id: v.string(),
+          name: v.string(),
+          type: v.string(),
+          description: v.string(),
+          howToExplore: v.string(),
+        })),
+        edges: v.array(v.object({
+          source: v.string(),
+          target: v.string(),
+        })),
+      }),
+    }).index("by_userId", ["userId"]),
   },
   {
     schemaValidation: false,
