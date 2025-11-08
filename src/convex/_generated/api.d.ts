@@ -18,6 +18,7 @@ import type * as auth_emailOtp from "../auth/emailOtp.js";
 import type * as auth from "../auth.js";
 import type * as curiosityMaps from "../curiosityMaps.js";
 import type * as http from "../http.js";
+import type * as roadmaps from "../roadmaps.js";
 import type * as sessions from "../sessions.js";
 import type * as users from "../users.js";
 
@@ -35,6 +36,7 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   curiosityMaps: typeof curiosityMaps;
   http: typeof http;
+  roadmaps: typeof roadmaps;
   sessions: typeof sessions;
   users: typeof users;
 }>;

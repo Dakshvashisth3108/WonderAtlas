@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import * as d3 from "d3";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
+import { useNavigate } from "react-router";
 
 interface Node {
   id: string;
@@ -33,6 +35,7 @@ export default function CuriosityMapVisualization({ data }: CuriosityMapVisualiz
   const [hoveredNode, setHoveredNode] = useState<Node | null>(null);
   const [hoveredNodePos, setHoveredNodePos] = useState({ x: 0, y: 0 });
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
+  const navigate = useNavigate();
 
   useEffect(() => {
     const updateDimensions = () => {
@@ -248,7 +251,7 @@ export default function CuriosityMapVisualization({ data }: CuriosityMapVisualiz
                   </button>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-3 text-sm">
+              <CardContent className="space-y-4 text-sm">
                 <div>
                   <p className="font-semibold mb-1">Why this fits you:</p>
                   <p className="text-muted-foreground">{selectedNode.description}</p>
@@ -257,6 +260,16 @@ export default function CuriosityMapVisualization({ data }: CuriosityMapVisualiz
                   <p className="font-semibold mb-1">How to explore it:</p>
                   <p className="text-muted-foreground">{selectedNode.howToExplore}</p>
                 </div>
+                <Button
+                  onClick={() => {
+                    const nicheId = selectedNode.name.toLowerCase().replace(/\\s+/g, "-");
+                    navigate(`/roadmap/${nicheId}`);
+                  }}
+                  className="w-full mt-2"
+                  size="sm"
+                >
+                  View Roadmap
+                </Button>
               </CardContent>
             </Card>
           </motion.div>

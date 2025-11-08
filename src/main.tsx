@@ -11,6 +11,7 @@ import "./index.css";
 import Landing from "./pages/Landing.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import Explorer from "./pages/Explorer.tsx";
+import Roadmap from "./pages/Roadmap.tsx";
 import "./types/global.d.ts";
 
 const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL as string);
@@ -48,6 +49,7 @@ createRoot(document.getElementById("root")!).render(
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/explorer" element={<Explorer />} />
+            <Route path="/roadmap/:nicheId" element={<Roadmap />} />
             <Route path="/auth" element={<AuthPage redirectAfterAuth="/explorer" />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

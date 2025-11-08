@@ -95,6 +95,8 @@ export default function Explorer() {
     try {
       const result = await generateMap({ interests, username: username || "" });
       setMapData(result);
+      // Store interests in localStorage for roadmap generation
+      localStorage.setItem("skillscape_interests", JSON.stringify(interests));
       toast.success("Curiosity map generated!");
     } catch (error: any) {
       console.error("Error generating map:", error);
