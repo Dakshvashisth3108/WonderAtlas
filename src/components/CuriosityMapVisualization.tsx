@@ -133,7 +133,7 @@ export default function CuriosityMapVisualization({ data }: CuriosityMapVisualiz
         setHoveredNode(null);
       });
 
-    // Add text to nodes with proper wrapping
+    // Add text to nodes with proper wrapping and overflow handling
     node.append("text")
       .attr("text-anchor", "middle")
       .attr("dy", 0)
@@ -144,7 +144,7 @@ export default function CuriosityMapVisualization({ data }: CuriosityMapVisualiz
       .each(function(d: any) {
         const text = d3.select(this);
         const words = d.name.split(/\s+/);
-        const maxCharsPerLine = 12;
+        const maxCharsPerLine = 10;
         const lines: string[] = [];
         let currentLine = "";
 
@@ -159,10 +159,11 @@ export default function CuriosityMapVisualization({ data }: CuriosityMapVisualiz
         });
         if (currentLine) lines.push(currentLine.trim());
 
-        // Limit to 3 lines max
+        // Limit to 3 lines max, but allow overflow gracefully
         const displayLines = lines.slice(0, 3);
         const lineHeight = 13;
-        const startY = -(displayLines.length - 1) * lineHeight / 2 + 50;
+        const totalHeight = displayLines.length * lineHeight;
+        const startY = -(totalHeight / 2) + lineHeight / 2;
 
         text.selectAll("tspan").remove();
         displayLines.forEach((line, i) => {

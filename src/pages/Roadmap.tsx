@@ -222,9 +222,16 @@ export default function Roadmap() {
                             <div className="flex-1">
                               <p className="font-medium text-sm">{resource.title}</p>
                               <p className="text-xs text-muted-foreground mt-1">{resource.description}</p>
-                              <span className="inline-block mt-2 px-2 py-1 rounded text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
-                                {resource.type}
-                              </span>
+                              <div className="flex items-center gap-2 mt-2 flex-wrap">
+                                <span className="inline-block px-2 py-1 rounded text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300">
+                                  {resource.type}
+                                </span>
+                                {(resource as any).verified_date && (
+                                  <span className="inline-block px-2 py-1 rounded text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                                    Verified: {(resource as any).verified_date}
+                                  </span>
+                                )}
+                              </div>
                             </div>
                             <LinkIcon className="h-4 w-4 text-muted-foreground ml-2 flex-shrink-0 mt-1" />
                           </div>
