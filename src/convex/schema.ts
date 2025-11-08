@@ -41,6 +41,7 @@ const schema = defineSchema(
           name: v.string(),
           type: v.string(),
           description: v.string(),
+          shortDescription: v.optional(v.string()),
           howToExplore: v.string(),
         })),
         edges: v.array(v.object({

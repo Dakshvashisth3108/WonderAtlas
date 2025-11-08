@@ -26,7 +26,7 @@ export default function Landing() {
           >
             <img
               src="/logo.svg"
-              alt="SkillScape Logo"
+              alt="WonderAtlas Logo"
               className="h-24 w-24 mx-auto mb-6"
             />
           </motion.div>
@@ -37,7 +37,7 @@ export default function Landing() {
             transition={{ delay: 0.3 }}
             className="text-5xl md:text-7xl font-bold tracking-tight mb-6"
           >
-            SkillScape
+            WonderAtlas
           </motion.h1>
 
           <motion.p
@@ -122,7 +122,7 @@ export default function Landing() {
       </div>
 
       <footer className="py-8 text-center text-sm text-muted-foreground border-t">
-        Made with ❤️ by SkillScape — AI Curiosity Explorer
+        Made with ✨ by WonderAtlas — Explore Beyond the Obvious
       </footer>
     </motion.div>
   );

@@ -10,6 +10,7 @@ interface Node {
   type: string;
   description: string;
   howToExplore: string;
+  shortDescription?: string;
 }
 
 interface Edge {
@@ -29,6 +30,8 @@ interface CuriosityMapVisualizationProps {
 export default function CuriosityMapVisualization({ data }: CuriosityMapVisualizationProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
+  const [hoveredNode, setHoveredNode] = useState<Node | null>(null);
+  const [hoveredNodePos, setHoveredNodePos] = useState({ x: 0, y: 0 });
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
 
   useEffect(() => {
@@ -50,26 +53,37 @@ export default function CuriosityMapVisualization({ data }: CuriosityMapVisualiz
     svg.selectAll("*").remove();
 
     const { width, height } = dimensions;
+    const padding = 80;
+    const boundedWidth = width - padding * 2;
+    const boundedHeight = height - padding * 2;
 
-    const g = svg.append("g");
+    const g = svg.append("g").attr("transform", `translate(${padding},${padding})`);
 
-    // Create zoom behavior
+    // Create zoom behavior with constraints
     const zoom = d3.zoom<SVGSVGElement, unknown>()
-      .scaleExtent([0.5, 3])
+      .scaleExtent([0.8, 2.5])
       .on("zoom", (event) => {
         g.attr("transform", event.transform);
       });
 
     svg.call(zoom);
 
-    // Create simulation
+    // Create simulation with bounded space
     const simulation = d3.forceSimulation(data.nodes as any)
       .force("link", d3.forceLink(data.edges)
         .id((d: any) => d.id)
-        .distance(150))
-      .force("charge", d3.forceManyBody().strength(-400))
-      .force("center", d3.forceCenter(width / 2, height / 2))
-      .force("collision", d3.forceCollide().radius(60));
+        .distance(140))
+      .force("charge", d3.forceManyBody().strength(-350))
+      .force("center", d3.forceCenter(boundedWidth / 2, boundedHeight / 2))
+      .force("collision", d3.forceCollide().radius(65))
+      .force("boundary", (alpha) => {
+        data.nodes.forEach((node: any) => {
+          if (node.x < 0) node.x = 0;
+          if (node.x > boundedWidth) node.x = boundedWidth;
+          if (node.y < 0) node.y = 0;
+          if (node.y > boundedHeight) node.y = boundedHeight;
+        });
+      });
 
     // Create links
     const link = g.append("g")
@@ -101,6 +115,19 @@ export default function CuriosityMapVisualization({ data }: CuriosityMapVisualiz
       .on("click", (event, d: any) => {
         event.stopPropagation();
         setSelectedNode(d);
+      })
+      .on("mouseenter", (event, d: any) => {
+        const rect = svgRef.current?.getBoundingClientRect();
+        if (rect) {
+          setHoveredNode(d);
+          setHoveredNodePos({
+            x: event.pageX - rect.left,
+            y: event.pageY - rect.top,
+          });
+        }
+      })
+      .on("mouseleave", () => {
+        setHoveredNode(null);
       });
 
     // Add text to nodes
@@ -166,13 +193,36 @@ export default function CuriosityMapVisualization({ data }: CuriosityMapVisualiz
 
   return (
     <div className="relative">
-      <svg
-        ref={svgRef}
-        width={dimensions.width}
-        height={dimensions.height}
-        className="border rounded-lg bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-900 dark:to-gray-800"
-      />
+      <div className="border-2 border-purple-300 dark:border-purple-600 rounded-xl p-4 bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 shadow-lg">
+        <svg
+          ref={svgRef}
+          width={dimensions.width}
+          height={dimensions.height}
+          className="rounded-lg bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-800 dark:to-gray-900 w-full"
+        />
+      </div>
       
+      <AnimatePresence>
+        {hoveredNode && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ duration: 0.15 }}
+            className="absolute pointer-events-none"
+            style={{
+              left: `${hoveredNodePos.x + 60}px`,
+              top: `${hoveredNodePos.y - 20}px`,
+            }}
+          >
+            <div className="bg-white dark:bg-gray-800 border border-purple-200 dark:border-purple-600 rounded-lg px-3 py-2 shadow-lg max-w-xs text-xs">
+              <p className="font-semibold text-foreground mb-1">{hoveredNode.name}</p>
+              <p className="text-muted-foreground">{hoveredNode.shortDescription || hoveredNode.description}</p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <AnimatePresence>
         {selectedNode && (
           <motion.div

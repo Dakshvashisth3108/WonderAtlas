@@ -139,14 +139,14 @@ export default function Explorer() {
           animate={{ opacity: 1, scale: 1 }}
           className="w-full max-w-md px-4"
         >
-          <Card>
+            <Card>
             <CardHeader className="text-center">
               <img
                 src="/logo.svg"
-                alt="SkillScape"
+                alt="WonderAtlas"
                 className="h-12 w-12 mx-auto mb-4"
               />
-              <CardTitle>Welcome to SkillScape</CardTitle>
+              <CardTitle>Welcome to WonderAtlas</CardTitle>
               <CardDescription>
                 Enter your username to get started
               </CardDescription>
@@ -189,7 +189,7 @@ export default function Explorer() {
             />
           </div>
           <h1 className="text-4xl font-bold tracking-tight mb-3">
-            The Curiosity Cartographer
+            WonderAtlas
           </h1>
           <p className="text-muted-foreground text-lg">
             Discover unique hobbies and creative fields tailored to your interests
@@ -322,7 +322,7 @@ export default function Explorer() {
       </div>
 
       <footer className="py-8 text-center text-sm text-muted-foreground">
-        Made with ❤️ by SkillScape — AI Curiosity Explorer
+        Made with ✨ by WonderAtlas — Explore Beyond the Obvious
       </footer>
     </div>
   );
