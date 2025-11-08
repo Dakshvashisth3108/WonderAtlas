@@ -133,11 +133,10 @@ export default function CuriosityMapVisualization({ data }: CuriosityMapVisualiz
         setHoveredNode(null);
       });
 
-    // Add text to nodes
+    // Add text to nodes with proper wrapping
     node.append("text")
-      .text((d: any) => d.name)
       .attr("text-anchor", "middle")
-      .attr("dy", 55)
+      .attr("dy", 0)
       .attr("font-size", "12px")
       .attr("font-weight", "600")
       .attr("fill", "currentColor")
@@ -145,20 +144,33 @@ export default function CuriosityMapVisualization({ data }: CuriosityMapVisualiz
       .each(function(d: any) {
         const text = d3.select(this);
         const words = d.name.split(/\s+/);
-        text.text("");
-        
-        if (words.length > 2) {
+        const maxCharsPerLine = 12;
+        const lines: string[] = [];
+        let currentLine = "";
+
+        // Wrap text into lines based on character count
+        words.forEach((word: string) => {
+          if ((currentLine + word).length > maxCharsPerLine && currentLine) {
+            lines.push(currentLine.trim());
+            currentLine = word;
+          } else {
+            currentLine += (currentLine ? " " : "") + word;
+          }
+        });
+        if (currentLine) lines.push(currentLine.trim());
+
+        // Limit to 3 lines max
+        const displayLines = lines.slice(0, 3);
+        const lineHeight = 13;
+        const startY = -(displayLines.length - 1) * lineHeight / 2 + 50;
+
+        text.selectAll("tspan").remove();
+        displayLines.forEach((line, i) => {
           text.append("tspan")
-            .text(words.slice(0, 2).join(" "))
+            .text(line)
             .attr("x", 0)
-            .attr("dy", 0);
-          text.append("tspan")
-            .text(words.slice(2).join(" "))
-            .attr("x", 0)
-            .attr("dy", 14);
-        } else {
-          text.text(d.name);
-        }
+            .attr("y", startY + i * lineHeight);
+        });
       });
 
     // Update positions on simulation tick
